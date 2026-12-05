@@ -100,6 +100,13 @@ void CalendarRenderer::CalculateLayout(int width, int height) {
         btnY + btnSize
     };
 
+    m_metrics.headerButtonRect = {
+        std::max(0, m_metrics.paddingH - Scale(6, dpi)),
+        m_metrics.headerRect.top,
+        m_metrics.prevButtonRect.left - Scale(8, dpi),
+        m_metrics.headerRect.bottom
+    };
+
     // 2. Weekdays
     int headerBottomSpacing = Scale(8, dpi);
     int weekdayHeight = Scale(24, dpi);
@@ -159,6 +166,26 @@ void CalendarRenderer::CalculateLayout(int width, int height) {
     // Balanced bottom padding: exactly equal to top padding (m_metrics.paddingV)
     m_metrics.computedHeight = bottomTop + bottomHeight + m_metrics.paddingV;
     m_metrics.height = m_metrics.computedHeight;
+
+    // 5. Selector 4x3 Grid (Months / Years) occupying the area between header and bottom date
+    int selTop = m_metrics.headerRect.bottom + Scale(10, dpi);
+    int selBottom = m_metrics.bottomDateRect.top - Scale(10, dpi);
+    int selWidth = width - 2 * m_metrics.paddingH;
+    m_metrics.selectorCellWidth = selWidth / 4;
+    int selRem = selWidth - (m_metrics.selectorCellWidth * 4);
+    int sx = m_metrics.paddingH;
+    for (int col = 0; col < 4; ++col) {
+        m_metrics.selectorColX[col] = sx;
+        sx += m_metrics.selectorCellWidth + (col < selRem ? 1 : 0);
+    }
+    m_metrics.selectorColX[4] = sx;
+    m_metrics.selectorCellHeight = (selBottom - selTop) / 3;
+    m_metrics.selectorGridRect = {
+        m_metrics.paddingH,
+        selTop,
+        m_metrics.selectorColX[4],
+        selTop + m_metrics.selectorCellHeight * 3
+    };
 }
 
 int CalendarRenderer::HitTestCell(POINT pt) const {
@@ -187,6 +214,32 @@ int CalendarRenderer::HitTestCell(POINT pt) const {
         if (index >= 0 && index < 42) {
             return index;
         }
+    }
+    return -1;
+}
+
+bool CalendarRenderer::HitTestHeader(POINT pt) const {
+    return PtInRect(&m_metrics.headerButtonRect, pt) != FALSE;
+}
+
+int CalendarRenderer::HitTestSelectorCell(POINT pt) const {
+    if (!PtInRect(&m_metrics.selectorGridRect, pt)) {
+        return -1;
+    }
+    int relY = pt.y - m_metrics.selectorGridRect.top;
+    int row = relY / m_metrics.selectorCellHeight;
+    int col = -1;
+    for (int c = 0; c < 4; ++c) {
+        if (pt.x >= m_metrics.selectorColX[c] && pt.x < m_metrics.selectorColX[c + 1]) {
+            col = c;
+            break;
+        }
+    }
+    if (col < 0 && pt.x == m_metrics.selectorColX[4]) {
+        col = 3;
+    }
+    if (col >= 0 && col < 4 && row >= 0 && row < 3) {
+        return row * 4 + col;
     }
     return -1;
 }
@@ -235,6 +288,40 @@ void CalendarRenderer::DrawFilledCircle(HDC hdc, int cx, int cy, int diameter, C
     SetBrushOrgEx(hdc, 0, 0, nullptr);
     StretchBlt(hdc, cx - r, cy - r, diameter, diameter, bigDC, 0, 0, bigDiam, bigDiam, SRCCOPY);
     SetStretchBltMode(hdc, COLORONCOLOR); // restore default
+
+    SelectObject(bigDC, oldBigBmp);
+    DeleteObject(bigBmp);
+    DeleteDC(bigDC);
+}
+
+void CalendarRenderer::DrawRoundedPill(HDC hdc, const RECT& rc, int radius, COLORREF fillColor) {
+    const int SCALE = 3;
+    int w = rc.right - rc.left;
+    int h = rc.bottom - rc.top;
+    if (w <= 0 || h <= 0) return;
+
+    int bigW = w * SCALE;
+    int bigH = h * SCALE;
+
+    HDC bigDC = CreateCompatibleDC(hdc);
+    HBITMAP bigBmp = CreateCompatibleBitmap(hdc, bigW, bigH);
+    HGDIOBJ oldBigBmp = SelectObject(bigDC, bigBmp);
+
+    StretchBlt(bigDC, 0, 0, bigW, bigH, hdc, rc.left, rc.top, w, h, SRCCOPY);
+
+    HBRUSH hBrush = CreateSolidBrush(fillColor);
+    HGDIOBJ oldBrush = SelectObject(bigDC, hBrush);
+    HGDIOBJ oldPen = SelectObject(bigDC, GetStockObject(NULL_PEN));
+    int r2 = radius * 2 * SCALE;
+    RoundRect(bigDC, 0, 0, bigW + 1, bigH + 1, r2, r2);
+    SelectObject(bigDC, oldPen);
+    SelectObject(bigDC, oldBrush);
+    DeleteObject(hBrush);
+
+    SetStretchBltMode(hdc, HALFTONE);
+    SetBrushOrgEx(hdc, 0, 0, nullptr);
+    StretchBlt(hdc, rc.left, rc.top, w, h, bigDC, 0, 0, bigW, bigH, SRCCOPY);
+    SetStretchBltMode(hdc, COLORONCOLOR);
 
     SelectObject(bigDC, oldBigBmp);
     DeleteObject(bigBmp);
@@ -307,7 +394,14 @@ void CalendarRenderer::Render(
     const ThemeColors& theme,
     int hoveredCellIndex,
     bool hoveredPrev,
-    bool hoveredNext
+    bool hoveredNext,
+    CalendarViewMode viewMode,
+    int selectorYear,
+    int yearPageStart,
+    bool hoveredHeader,
+    int hoveredSelectorIndex,
+    int pressedSelectorIndex,
+    int focusedSelectorIndex
 ) {
     EnsureFonts();
 
@@ -329,8 +423,20 @@ void CalendarRenderer::Render(
     // 3. No explicit border rectangle — DWM DWMWCP_ROUND handles window outline
     //    Drawing a Rectangle() here would paint sharp corners over DWM's rounded ones.
 
-    // 4. Header: Month and Year (e.g., "November 2026")
-    std::wstring headerText = dateService.GetFormattedViewHeader();
+    // 4. Header text based on active view mode
+    std::wstring headerText;
+    if (viewMode == CalendarViewMode::Days) {
+        headerText = dateService.GetFormattedViewHeader();
+    } else if (viewMode == CalendarViewMode::Months) {
+        headerText = std::to_wstring(selectorYear);
+    } else {
+        headerText = std::to_wstring(yearPageStart) + L" \u2013 " + std::to_wstring(yearPageStart + 11);
+    }
+
+    if (hoveredHeader && viewMode != CalendarViewMode::Years) {
+        DrawRoundedPill(memDC, m_metrics.headerButtonRect, Scale(6, m_metrics.dpi), theme.chevronHoverBg);
+    }
+
     SelectObject(memDC, m_hFontHeader);
     SetTextColor(memDC, theme.textNormal);
 
@@ -345,7 +451,7 @@ void CalendarRenderer::Render(
     );
 
     // 5. Navigation Chevrons
-    // Previous Month Button
+    // Previous Button
     if (hoveredPrev) {
         int cx = (m_metrics.prevButtonRect.left + m_metrics.prevButtonRect.right) / 2;
         int cy = (m_metrics.prevButtonRect.top + m_metrics.prevButtonRect.bottom) / 2;
@@ -353,7 +459,7 @@ void CalendarRenderer::Render(
     }
     DrawChevron(memDC, m_metrics.prevButtonRect, true, theme.chevronColor, m_metrics.dpi);
 
-    // Next Month Button
+    // Next Button
     if (hoveredNext) {
         int cx = (m_metrics.nextButtonRect.left + m_metrics.nextButtonRect.right) / 2;
         int cy = (m_metrics.nextButtonRect.top + m_metrics.nextButtonRect.bottom) / 2;
@@ -361,88 +467,152 @@ void CalendarRenderer::Render(
     }
     DrawChevron(memDC, m_metrics.nextButtonRect, false, theme.chevronColor, m_metrics.dpi);
 
-    // 6. Weekday Header (Su, Mo, Tu, We, Th, Fr, Sa)
-    SelectObject(memDC, m_hFontWeekday);
-    SetTextColor(memDC, theme.textWeekday);
+    if (viewMode == CalendarViewMode::Days) {
+        // 6. Weekday Header (Su, Mo, Tu, We, Th, Fr, Sa)
+        SelectObject(memDC, m_hFontWeekday);
+        SetTextColor(memDC, theme.textWeekday);
 
-    static const wchar_t* const weekdayLabels[7] = {
-        L"Su", L"Mo", L"Tu", L"We", L"Th", L"Fr", L"Sa"
-    };
-
-    for (int col = 0; col < 7; ++col) {
-        RECT rcCol{
-            m_metrics.gridColX[col],
-            m_metrics.weekdaysRect.top,
-            m_metrics.gridColX[col + 1],
-            m_metrics.weekdaysRect.bottom
-        };
-        DrawTextW(
-            memDC,
-            weekdayLabels[col],
-            -1,
-            &rcCol,
-            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
-        );
-    }
-
-    // 7. 42-cell Monthly Grid
-    std::vector<CalendarDay> grid = dateService.GenerateCalendarGrid();
-    SelectObject(memDC, m_hFontDate);
-
-    for (int i = 0; i < 42 && i < static_cast<int>(grid.size()); ++i) {
-        const auto& cell = grid[i];
-        int col = i % 7;
-        int row = i / 7;
-
-        RECT cellRect{
-            m_metrics.gridColX[col],
-            m_metrics.gridRect.top + row * m_metrics.cellHeight,
-            m_metrics.gridColX[col + 1],
-            m_metrics.gridRect.top + (row + 1) * m_metrics.cellHeight
+        static const wchar_t* const weekdayLabels[7] = {
+            L"Su", L"Mo", L"Tu", L"We", L"Th", L"Fr", L"Sa"
         };
 
-        int cx = (cellRect.left + cellRect.right) / 2;
-        int cy = (cellRect.top + cellRect.bottom) / 2;
-        bool isHovered = (i == hoveredCellIndex);
-
-        COLORREF textColor = theme.textNormal;
-
-        if (cell.isToday) {
-            // Today's date always receives circular accent highlight.
-            // On hover: draw a subtle outer ring to show interactivity.
-            if (isHovered) {
-                DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter + Scale(2, m_metrics.dpi), theme.normalHoverBg);
-            }
-            DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.accentColor);
-            textColor = theme.accentTextColor;
-        } else if (cell.isSunday) {
-            if (isHovered) {
-                // Sunday on hover: red circular background, white text
-                DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.sundayHoverBg);
-                textColor = theme.sundayHoverText;
-            } else {
-                // Normal Sunday: subtle red color
-                textColor = cell.isCurrentMonth ? theme.sundayRed : theme.textMuted;
-            }
-        } else {
-            if (isHovered) {
-                // Normal date on hover: subtle gray circular background
-                DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.normalHoverBg);
-                textColor = theme.textNormal;
-            } else {
-                textColor = cell.isCurrentMonth ? theme.textNormal : theme.textMuted;
-            }
+        for (int col = 0; col < 7; ++col) {
+            RECT rcCol{
+                m_metrics.gridColX[col],
+                m_metrics.weekdaysRect.top,
+                m_metrics.gridColX[col + 1],
+                m_metrics.weekdaysRect.bottom
+            };
+            DrawTextW(
+                memDC,
+                weekdayLabels[col],
+                -1,
+                &rcCol,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
+            );
         }
 
-        std::wstring dayStr = std::to_wstring(cell.day);
-        SetTextColor(memDC, textColor);
-        DrawTextW(
-            memDC,
-            dayStr.c_str(),
-            -1,
-            &cellRect,
-            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
-        );
+        // 7. 42-cell Monthly Grid
+        std::vector<CalendarDay> grid = dateService.GenerateCalendarGrid();
+        SelectObject(memDC, m_hFontDate);
+
+        for (int i = 0; i < 42 && i < static_cast<int>(grid.size()); ++i) {
+            const auto& cell = grid[i];
+            int col = i % 7;
+            int row = i / 7;
+
+            RECT cellRect{
+                m_metrics.gridColX[col],
+                m_metrics.gridRect.top + row * m_metrics.cellHeight,
+                m_metrics.gridColX[col + 1],
+                m_metrics.gridRect.top + (row + 1) * m_metrics.cellHeight
+            };
+
+            int cx = (cellRect.left + cellRect.right) / 2;
+            int cy = (cellRect.top + cellRect.bottom) / 2;
+            bool isHovered = (i == hoveredCellIndex);
+
+            COLORREF textColor = theme.textNormal;
+
+            if (cell.isToday) {
+                if (isHovered) {
+                    DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter + Scale(2, m_metrics.dpi), theme.normalHoverBg);
+                }
+                DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.accentColor);
+                textColor = theme.accentTextColor;
+            } else if (cell.isSunday) {
+                if (isHovered) {
+                    DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.sundayHoverBg);
+                    textColor = theme.sundayHoverText;
+                } else {
+                    textColor = cell.isCurrentMonth ? theme.sundayRed : theme.textMuted;
+                }
+            } else {
+                if (isHovered) {
+                    DrawFilledCircle(memDC, cx, cy, m_metrics.circleDiameter, theme.normalHoverBg);
+                    textColor = theme.textNormal;
+                } else {
+                    textColor = cell.isCurrentMonth ? theme.textNormal : theme.textMuted;
+                }
+            }
+
+            std::wstring dayStr = std::to_wstring(cell.day);
+            SetTextColor(memDC, textColor);
+            DrawTextW(
+                memDC,
+                dayStr.c_str(),
+                -1,
+                &cellRect,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
+            );
+        }
+    } else {
+        // 6b / 7b. 4x3 Selector Grid (Months or Years)
+        static const wchar_t* const monthShort[12] = {
+            L"Jan", L"Feb", L"Mar", L"Apr",
+            L"May", L"Jun", L"Jul", L"Aug",
+            L"Sep", L"Oct", L"Nov", L"Dec"
+        };
+
+        SelectObject(memDC, m_hFontDate);
+        const int insetX = Scale(4, m_metrics.dpi);
+        const int insetY = Scale(8, m_metrics.dpi);
+        const int pillRadius = Scale(6, m_metrics.dpi);
+
+        for (int i = 0; i < 12; ++i) {
+            int col = i % 4;
+            int row = i / 4;
+
+            RECT cellRect{
+                m_metrics.selectorColX[col] + insetX,
+                m_metrics.selectorGridRect.top + row * m_metrics.selectorCellHeight + insetY,
+                m_metrics.selectorColX[col + 1] - insetX,
+                m_metrics.selectorGridRect.top + (row + 1) * m_metrics.selectorCellHeight - insetY
+            };
+
+            bool isSelected = false;
+            bool isCurrentReal = false;
+            std::wstring label;
+
+            if (viewMode == CalendarViewMode::Months) {
+                int m = i + 1;
+                label = monthShort[i];
+                isSelected = (selectorYear == dateService.GetViewYear() && m == dateService.GetViewMonth());
+                isCurrentReal = (selectorYear == dateService.GetCurrentYear() && m == dateService.GetCurrentMonth());
+            } else {
+                int y = yearPageStart + i;
+                label = std::to_wstring(y);
+                isSelected = (y == selectorYear);
+                isCurrentReal = (y == dateService.GetCurrentYear());
+            }
+
+            bool isPressed = (i == pressedSelectorIndex);
+            bool isHovered = (i == hoveredSelectorIndex);
+            bool isFocused = (i == focusedSelectorIndex);
+
+            COLORREF textColor = theme.textNormal;
+            if (isSelected) {
+                DrawRoundedPill(memDC, cellRect, pillRadius, theme.accentColor);
+                textColor = theme.accentTextColor;
+            } else if (isPressed) {
+                DrawRoundedPill(memDC, cellRect, pillRadius, theme.chevronHoverBg);
+            } else if (isHovered || isFocused) {
+                DrawRoundedPill(memDC, cellRect, pillRadius, theme.normalHoverBg);
+            }
+
+            if (!isSelected && isCurrentReal) {
+                textColor = theme.accentColor;
+            }
+
+            SetTextColor(memDC, textColor);
+            DrawTextW(
+                memDC,
+                label.c_str(),
+                -1,
+                &cellRect,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
+            );
+        }
     }
 
     // 8. Bottom Full-Date Display (ALWAYS today's real date)

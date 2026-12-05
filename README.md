@@ -41,8 +41,9 @@ Tidak perlu membuat akun, tidak perlu login, dan tidak perlu koneksi internet un
 ## Fitur
 
 - 📅 Kalender bulanan yang mudah digunakan.
-- 🖱️ Buka kalender langsung dari taskbar.
-- ◀️▶️ Berpindah ke bulan sebelumnya dan berikutnya.
+- 🖱️ Buka kalender langsung dari taskbar (mendukung posisi taskbar bawah, atas, kiri, dan kanan).
+- ◀️▶️ Berpindah bulan dengan tombol chevron, scroll mouse/touchpad, atau tombol panah Atas/Bawah.
+- 🗓️ Pemilih Bulan & Tahun interaktif dengan mengklik judul bulan/tahun.
 - 📍 Penanda khusus untuk tanggal hari ini.
 - 🌙 Mendukung tampilan terang dan gelap.
 - 🚀 Pilihan untuk menjalankan aplikasi otomatis saat Windows dinyalakan.
@@ -120,8 +121,9 @@ No account, login, or internet connection is required to view the calendar.
 ## Features
 
 - 📅 Easy-to-use monthly calendar.
-- 🖱️ Quick access from the Windows taskbar.
-- ◀️▶️ Navigate between months.
+- 🖱️ Quick access from the Windows taskbar (supports bottom, top, left, and right taskbar positions).
+- ◀️▶️ Navigate between months via chevron buttons, mouse wheel/touchpad scroll, or Up/Down arrow keys.
+- 🗓️ Interactive Month & Year selector by clicking the month/year header.
 - 📍 Highlights today's date.
 - 🌙 Light and dark appearance.
 - 🚀 Optional automatic startup with Windows.

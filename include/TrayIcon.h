@@ -15,6 +15,7 @@ public:
     void HandleTaskbarCreated();
     void ShowContextMenu(POINT cursorPt, bool showOnHover, bool runAtStartup);
     void UpdateTheme(bool taskbarDarkMode);
+    bool GetIconRect(RECT& outRect) const;
 
 private:
     HICON LoadTrayIconResource(int resourceId);

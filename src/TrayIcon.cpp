@@ -183,6 +183,17 @@ void TrayIcon::UpdateTheme(bool taskbarDarkMode) {
     }
 }
 
+bool TrayIcon::GetIconRect(RECT& outRect) const {
+    if (!m_isAdded || m_ownerHwnd == nullptr) {
+        return false;
+    }
+    NOTIFYICONIDENTIFIER nii{};
+    nii.cbSize = sizeof(NOTIFYICONIDENTIFIER);
+    nii.hWnd = m_ownerHwnd;
+    nii.uID = m_nid.uID;
+    return SUCCEEDED(Shell_NotifyIconGetRect(&nii, &outRect));
+}
+
 void TrayIcon::ShowContextMenu(POINT cursorPt, bool showOnHover, bool runAtStartup) {
     HMENU hMenu = CreatePopupMenu();
     if (hMenu == nullptr) return;

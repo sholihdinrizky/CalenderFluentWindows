@@ -20,12 +20,20 @@ public:
     ~CalendarWindow();
 
     bool Create();
-    void Show(bool show, PopupOpenSource source = PopupOpenSource::Click);
+    void Show(bool show, PopupOpenSource source = PopupOpenSource::Click, const RECT* trayIconRect = nullptr);
     bool IsVisible() const;
     HWND GetHwnd() const { return m_hwnd; }
     void SetControllerHwnd(HWND hwnd) { m_controllerHwnd = hwnd; }
 
-    void PositionNearTray(POINT trayPt = {0, 0});
+    void PositionNearTray(const RECT* trayIconRect = nullptr, POINT fallbackPt = {0, 0});
+    static POINT ComputeFlyoutPosition(
+        const RECT& rcWork,
+        UINT edge,
+        const RECT* anchorRect,
+        int winW,
+        int winH,
+        int dpi
+    );
     void Refresh();
 
     DateService& GetDateService() { return m_dateService; }
@@ -47,7 +55,10 @@ private:
 
     void OnPaint(HWND hwnd);
     void UpdateDwmAttributes();
-    void RecalculateSizeAndDpi();
+    void RecalculateSizeAndDpi(UINT targetDpi = 0);
+    void NavigateStep(bool previous);
+    void ConfirmSelectorItem(int index);
+    void RefreshHoverAtCursor(HWND hwnd);
 
     HINSTANCE m_hInstance{nullptr};
     HWND m_hwnd{nullptr};
@@ -56,9 +67,22 @@ private:
     ThemeManager m_themeManager;
     CalendarRenderer m_renderer;
 
+    CalendarViewMode m_viewMode{CalendarViewMode::Days};
+    int m_selectorYear{2026};
+    int m_yearPageStart{2016};
+
     int m_hoveredCellIndex{-1};
     bool m_hoveredPrev{false};
     bool m_hoveredNext{false};
+    bool m_hoveredHeader{false};
+    int m_hoveredSelectorIndex{-1};
+    int m_pressedSelectorIndex{-1};
+    int m_focusedSelectorIndex{-1};
+
+    int m_wheelDeltaAccumulator{0};
+    ULONGLONG m_lastWheelTime{0};
+    ULONGLONG m_lastTouchpadNavTime{0};
+
     bool m_isMouseTracking{false};
     bool m_isPointerInside{false};
     int m_currentDpi{96};

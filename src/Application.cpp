@@ -141,7 +141,9 @@ LRESULT Application::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             // Open only if the popup is still hidden. This avoids re-opening
             // immediately after a focus-loss dismissal or interrupting a visible popup.
             if (m_calendarWindow && !m_calendarWindow->IsVisible()) {
-                m_calendarWindow->Show(true, PopupOpenSource::Hover);
+                RECT trayRect{};
+                const RECT* pRect = (m_trayIcon && m_trayIcon->GetIconRect(trayRect)) ? &trayRect : nullptr;
+                m_calendarWindow->Show(true, PopupOpenSource::Hover, pRect);
                 UpdateHoverDismissState();
             }
             return 0;
@@ -174,7 +176,9 @@ LRESULT Application::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case IDM_TRAY_OPEN:
             if (m_calendarWindow) {
                 CancelHoverDismissTimer();
-                m_calendarWindow->Show(true, PopupOpenSource::Click);
+                RECT trayRect{};
+                const RECT* pRect = (m_trayIcon && m_trayIcon->GetIconRect(trayRect)) ? &trayRect : nullptr;
+                m_calendarWindow->Show(true, PopupOpenSource::Click, pRect);
             }
             break;
         case IDM_TRAY_HOVER:
@@ -338,7 +342,9 @@ void Application::OnActivateInstance() {
     // When a second instance is launched, activate/show the calendar popup
     if (m_calendarWindow && !m_calendarWindow->IsVisible()) {
         CancelHoverDismissTimer();
-        m_calendarWindow->Show(true, PopupOpenSource::Click);
+        RECT trayRect{};
+        const RECT* pRect = (m_trayIcon && m_trayIcon->GetIconRect(trayRect)) ? &trayRect : nullptr;
+        m_calendarWindow->Show(true, PopupOpenSource::Click, pRect);
     }
 }
 
@@ -362,7 +368,9 @@ void Application::ToggleCalendar() {
             return;
         }
         CancelHoverDismissTimer();
-        m_calendarWindow->Show(true, PopupOpenSource::Click);
+        RECT trayRect{};
+        const RECT* pRect = (m_trayIcon && m_trayIcon->GetIconRect(trayRect)) ? &trayRect : nullptr;
+        m_calendarWindow->Show(true, PopupOpenSource::Click, pRect);
     }
 }
 
