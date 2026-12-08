@@ -113,7 +113,7 @@ Tidak. Fungsi kalender dasar dapat digunakan tanpa koneksi internet.
 
 **Apakah harus menginstal aplikasi tambahan?**
 
-Tidak diperlukan instalasi aplikasi kalender tambahan. Cukup unduh, ekstrak, dan jalankan file aplikasi yang tersedia.
+Tidak diperlukan instalasi aplikasi kalender tambahan. Cukup unduh installer CalendarFlyout dan ikuti petunjuk instalasinya.
 
 **Apakah aplikasi akan otomatis terbuka ketika komputer dinyalakan?**
 
@@ -121,7 +121,7 @@ Bisa. Aktifkan pilihan **Run at Startup** melalui menu klik kanan ikon CalendarF
 
 **Bagaimana cara menghapus aplikasi?**
 
-Pilih **Exit** melalui menu klik kanan ikon aplikasi, kemudian hapus file atau folder CalendarFlyout.
+Tutup CalendarFlyout melalui pilihan **Exit** pada menu klik kanan ikon aplikasi. Untuk menghapus instalasinya, gunakan opsi uninstall CalendarFlyout jika tersedia pada daftar aplikasi terinstal di Windows.
 
 ---
 
@@ -202,7 +202,7 @@ No. Basic calendar functionality works offline.
 
 **Do I need to install additional applications?**
 
-No additional calendar application is required. Simply download, extract, and run the provided application.
+No additional calendar application is required. Simply download the CalendarFlyout installer and follow the installation instructions.
 
 **Will the application start automatically when I turn on my computer?**
 
@@ -210,7 +210,7 @@ Yes, if you enable **Run at Startup** from the CalendarFlyout right-click menu.
 
 **How do I uninstall it?**
 
-Select **Exit** from the application's right-click menu, then delete the CalendarFlyout file or folder.
+Close CalendarFlyout using **Exit** from the application's right-click menu. To remove the installation, use the CalendarFlyout uninstall option if it is available in Windows' installed apps list.
 
 ---
 
