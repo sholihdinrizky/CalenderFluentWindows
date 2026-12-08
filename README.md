@@ -72,21 +72,21 @@ Dirancang agar praktis, ringan, dan mudah digunakan oleh siapa saja.
 
 **1. Download**
 
-Buka [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases), kemudian unduh versi terbaru.
+Buka [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases), kemudian unduh file installer `.exe` versi terbaru.
 
-**2. Ekstrak File**
+**2. Install**
 
-Klik kanan file ZIP yang sudah diunduh, lalu pilih **Extract All**.
+Klik dua kali file `.exe` yang sudah diunduh, kemudian ikuti petunjuk instalasi hingga selesai.
 
 **3. Jalankan Aplikasi**
 
-Buka folder hasil ekstraksi, kemudian klik dua kali `CalendarFlyout.exe`.
+Setelah instalasi selesai, buka CalendarFlyout melalui Start Menu atau shortcut yang tersedia.
 
 **4. Buka Kalender**
 
-Cari ikon CalendarFlyout di sebelah jam pada taskbar Windows. Klik ikon tersebut untuk membuka kalender.
+Cari ikon CalendarFlyout di system tray sebelah jam pada taskbar Windows. Klik ikon tersebut untuk membuka kalender.
 
-Selesai! Sekarang kamu bisa mengecek tanggal dengan lebih praktis.
+Selesai! Sekarang kamu bisa menikmati pengalaman kalender yang lebih praktis di Windows 11.
 
 ## Pengaturan
 
@@ -161,21 +161,21 @@ Designed to be practical, lightweight, and easy for everyone to use.
 
 **1. Download**
 
-Visit [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases) and download the latest version.
+Visit [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases) and download the latest `.exe` installer.
 
-**2. Extract the File**
+**2. Install**
 
-Right-click the downloaded ZIP file and select **Extract All**.
+Double-click the downloaded `.exe` file and follow the installation instructions.
 
 **3. Run the Application**
 
-Open the extracted folder and double-click `CalendarFlyout.exe`.
+Once installed, launch CalendarFlyout from the Start Menu or available shortcut.
 
 **4. Open the Calendar**
 
-Find the CalendarFlyout icon next to the clock on your Windows taskbar. Click the icon to open your calendar.
+Find the CalendarFlyout icon in the system tray next to the Windows taskbar clock. Click the icon to open the calendar.
 
-That's it! You can now check dates more conveniently.
+That's it! Enjoy a more convenient calendar experience on Windows 11.
 
 ## Settings
 
