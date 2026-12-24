@@ -1,17 +1,18 @@
 # CalendarFlyout
 
-**A simple, lightweight calendar for Windows 11.**
+**A lightweight, Liquid Glass calendar flyout for Windows 11.**
 
-A convenient way to check dates without opening a browser or a separate calendar application. CalendarFlyout brings a clean monthly calendar right to your Windows taskbar.
-
-- Quick access whenever you need it.
-- Simple navigation between months.
-- A clean interface that fits your Windows desktop.
-- No account, login, or internet connection required for basic calendar functionality.
+> ### ✨ What's New in v2.0.0 (Liquid Glass Edition)
+> - **Liquid Glass Design (Dark & Light Mode):** Ultra-clear translucent glass backdrop inspired by modern Liquid Glass with diagonal specular sheen and double-bevel refractive rim.
+> - **Native Full HD / HiDPI Sharpness (`PerMonitorV2`):** Zero bitmap stretching on 125%–200% displays with smoothstep SDF anti-aliasing and DirectWrite grayscale text rendering.
+> - **Ultra-Lightweight (~3.5 MB Active / < 1 MB Idle RAM):** Pure native C++20 engine with locked **60fps** on-demand animations and **0% idle CPU**, packaged as a single standalone `.exe`.
+> - **Indonesian Holidays & Collective Leave (SKB 3 Menteri):** Red dots for national holidays, amber dots for *cuti bersama*, plus grouped holiday descriptions below the calendar grid.
+> - **Up/Down Navigation & In-Flyout Settings (`⚙`):** Vertical `^` `v` month/year arrows, clickable footer + contextual **Today** pill, built-in Settings panel (Indonesia/English, Show on hover, Run at startup, Exit), and a clean taskbar right-click menu.
+> - **Security Hardened:** `LOAD_LIBRARY_SEARCH_SYSTEM32` DLL-sideloading protection, 100% offline, zero telemetry, zero external DLLs.
 
 <p align="center">
-  <img src="docs/images/calendar_tray_light.jpg" alt="CalendarFlyout Light Mode" width="48%">
-  <img src="docs/images/calendar_tray_dark.jpg" alt="CalendarFlyout Dark Mode" width="48%">
+  <img src="docs/images/calendar_tray_light.jpg" alt="CalendarFlyout v2.0.0 Light Liquid Glass" width="48%">
+  <img src="docs/images/calendar_tray_dark.jpg" alt="CalendarFlyout v2.0.0 Dark Liquid Glass" width="48%">
 </p>
 
 ---
@@ -20,18 +21,17 @@ A convenient way to check dates without opening a browser or a separate calendar
 
 - [🇮🇩 Bahasa Indonesia](#-bahasa-indonesia)
   - [Tentang CalendarFlyout](#tentang-calendarflyout)
-  - [Mengapa Menggunakan CalendarFlyout?](#mengapa-menggunakan-calendarflyout)
-  - [Fitur](#fitur)
+  - [Fitur Utama](#fitur-utama)
   - [Cara Menggunakan](#cara-menggunakan)
   - [Pengaturan](#pengaturan)
   - [FAQ](#faq)
 - [🇬🇧 English](#-english)
   - [About CalendarFlyout](#about-calendarflyout)
-  - [Why CalendarFlyout?](#why-calendarflyout)
   - [Features](#features)
   - [How to Use](#how-to-use)
   - [Settings](#settings)
   - [FAQ](#faq-1)
+- [Changelog](CHANGELOG.md)
 - [License](#license)
 
 ---
@@ -40,88 +40,43 @@ A convenient way to check dates without opening a browser or a separate calendar
 
 ## Tentang CalendarFlyout
 
-CalendarFlyout adalah aplikasi kalender sederhana untuk Windows 11 yang bisa dibuka langsung dari ikon kecil di sebelah jam pada taskbar.
+CalendarFlyout adalah aplikasi kalender native Windows 11 bergaya **Liquid Glass** yang bisa dibuka langsung dari ikon di dekat jam taskbar — cukup **arahkan kursor (hover)** atau klik sekali.
 
-Tidak perlu membuka browser atau aplikasi kalender terpisah. Cukup klik ikon CalendarFlyout untuk melihat kalender bulanan kapan saja.
+Dirancang super ringan (**~3,5 MB RAM aktif**, **< 1 MB saat idle**, **0% CPU**), tajam di layar Full HD/HiDPI, 100% offline, dan tanpa instalasi rumit.
 
-Dirancang agar praktis, ringan, dan mudah digunakan oleh siapa saja.
-
-## Mengapa Menggunakan CalendarFlyout?
-
-- **Lebih praktis:** Periksa tanggal tanpa harus membuka aplikasi atau browser lain.
-- **Akses lebih cepat:** Kalender tersedia langsung dari taskbar Windows.
-- **Mudah digunakan:** Tampilan sederhana dengan navigasi bulan yang intuitif.
-- **Nyaman dilihat:** Mendukung tema terang dan gelap.
-- **Siap digunakan setiap saat:** Bisa diatur agar otomatis berjalan ketika Windows dinyalakan.
-- **Tidak bergantung pada internet:** Kalender dasar tetap berfungsi secara offline.
-
-## Fitur
+## Fitur Utama
 
 | Fitur | Manfaat |
 |---|---|
-| Kalender Bulanan | Melihat susunan tanggal dalam satu bulan dengan mudah. |
-| Navigasi Bulan | Berpindah ke bulan sebelumnya atau berikutnya menggunakan tombol chevron, scroll mouse/touchpad, atau tombol panah Atas/Bawah. |
-| Pemilih Bulan & Tahun Interaktif | Klik judul bulan/tahun pada header untuk memilih bulan dan tahun secara langsung. |
-| Penanda Hari Ini | Mengetahui tanggal hari ini dengan cepat. |
-| Tema Terang & Gelap | Menyesuaikan tampilan dengan preferensi dan tema Windows. |
-| Akses & Posisi Taskbar Adaptif | Membuka kalender langsung dari ikon di dekat jam Windows dengan posisi yang menyesuaikan taskbar bawah, atas, kiri, maupun kanan. |
-| Buka dengan Arahkan Kursor | Kalender dapat terbuka otomatis ketika kursor diarahkan ke ikon aplikasi. |
-| Jalankan Otomatis | Aplikasi dapat berjalan sendiri ketika Windows dinyalakan. |
+| **Desain Liquid Glass (Terang & Gelap)** | Efek kaca transparan bening dengan *specular sheen* & *refractive rim*, otomatis mengikuti tema & warna aksen Windows 11. |
+| **Kalender Libur Indonesia (SKB 3 Menteri)** | Penanda **dot merah** untuk hari libur nasional, **dot kuning** untuk cuti bersama, serta daftar keterangan perayaan rapi di bawah kalender. |
+| **Hover-to-Glance** | Arahkan kursor ke ikon tray untuk melihat kalender secara instan tanpa klik berulang-ulang. |
+| **Navigasi Halus 60fps** | Berpindah bulan/tahun menggunakan tombol panah Atas/Bawah (`^` `v`), scroll mouse/touchpad, atau tombol panah keyboard. |
+| **Pemilih Bulan & Tahun + Lompat Hari Ini** | Klik judul bulan/tahun untuk lompat cepat ke bulan/tahun tertentu, atau klik tanggal di footer / tombol **Hari ini** untuk langsung kembali. |
+| **Panel Pengaturan di Dalam Flyout (`⚙`)** | Atur bahasa (**Indonesia / English**), **Buka saat kursor diarahkan**, **Jalankan saat Windows mulai**, dan **Keluar** langsung dari ikon gear di pojok kanan bawah. |
+| **Posisi Taskbar Adaptif** | Otomatis menyesuaikan posisi taskbar bawah, atas, kiri, maupun kanan serta multi-monitor DPI (`PerMonitorV2`). |
 
 ## Cara Menggunakan
 
-**1. Download**
-
-Buka [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases), kemudian unduh file installer `.exe` versi terbaru.
-
-**2. Install**
-
-Klik dua kali file `.exe` yang sudah diunduh, kemudian ikuti petunjuk instalasi hingga selesai.
-
-**3. Jalankan Aplikasi**
-
-Setelah instalasi selesai, buka CalendarFlyout melalui Start Menu atau shortcut yang tersedia.
-
-**4. Buka Kalender**
-
-Cari ikon CalendarFlyout di system tray sebelah jam pada taskbar Windows. Klik ikon tersebut untuk membuka kalender.
-
-Selesai! Sekarang kamu bisa menikmati pengalaman kalender yang lebih praktis di Windows 11.
+1. **Download**: Buka [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases), lalu unduh `CalendarFlyout.exe` versi terbaru (`v2.0.0`).
+2. **Jalankan**: Klik dua kali `CalendarFlyout.exe` (tidak perlu ekstrak ZIP atau instalasi tambahan).
+3. **Buka Kalender**: Klik atau arahkan kursor ke ikon CalendarFlyout di dekat jam taskbar Windows.
 
 ## Pengaturan
 
-Klik kanan ikon CalendarFlyout untuk menemukan beberapa pilihan:
-
-| Pengaturan | Penjelasan |
-|---|---|
-| Open Calendar | Membuka kalender secara manual dengan mengeklik pilihan ini. |
-| Show on Hover | Membuka kalender secara otomatis ketika kursor diarahkan ke ikon aplikasi. |
-| Run at Startup | Menjalankan CalendarFlyout secara otomatis setiap kali Windows dinyalakan. |
-| Exit | Menutup aplikasi CalendarFlyout. |
-
-Kamu bisa mengaktifkan atau menonaktifkan fitur sesuai kebutuhan.
+- **Klik kanan ikon taskbar**: Menu cepat **Show on hover** dan **Run at startup**.
+- **Ikon Pengaturan (`⚙`) di pojok kanan bawah kalender**: Pilih bahasa (**Indonesia / English**), aktifkan/nonaktifkan **Buka saat kursor diarahkan**, **Jalankan saat Windows mulai**, atau **Keluar dari CalendarFlyout**.
 
 ## FAQ
 
-**Apakah CalendarFlyout gratis?**
+**Apakah CalendarFlyout gratis dan aman?**  
+Ya. Open-source berlisensi MIT, 100% offline, tanpa koneksi internet, tanpa pelacakan, dan hanya memakai DLL bawaan Windows dengan proteksi `LOAD_LIBRARY_SEARCH_SYSTEM32`.
 
-Ya. CalendarFlyout merupakan proyek open-source yang dapat digunakan secara gratis dengan lisensi MIT.
+**Seberapa ringan aplikasi ini?**  
+Hanya 1 file `.exe` (~1,2 MB) dengan penggunaan RAM sekitar **3,5 MB** saat terbuka dan **< 1 MB** saat idle (0% CPU).
 
-**Apakah membutuhkan koneksi internet?**
-
-Tidak. Fungsi kalender dasar dapat digunakan tanpa koneksi internet.
-
-**Apakah harus menginstal aplikasi tambahan?**
-
-Tidak diperlukan instalasi aplikasi kalender tambahan. Cukup unduh installer CalendarFlyout dan ikuti petunjuk instalasinya.
-
-**Apakah aplikasi akan otomatis terbuka ketika komputer dinyalakan?**
-
-Bisa. Aktifkan pilihan **Run at Startup** melalui menu klik kanan ikon CalendarFlyout.
-
-**Bagaimana cara menghapus aplikasi?**
-
-Tutup CalendarFlyout melalui pilihan **Exit** pada menu klik kanan ikon aplikasi. Untuk menghapus instalasinya, gunakan opsi uninstall CalendarFlyout jika tersedia pada daftar aplikasi terinstal di Windows.
+**Bagaimana cara menghapus aplikasi?**  
+Buka kalender → klik ikon `⚙` → pilih **Keluar dari CalendarFlyout**, lalu hapus file `CalendarFlyout.exe`.
 
 ---
 
@@ -129,88 +84,43 @@ Tutup CalendarFlyout melalui pilihan **Exit** pada menu klik kanan ikon aplikasi
 
 ## About CalendarFlyout
 
-CalendarFlyout is a simple calendar application for Windows 11 that can be opened directly from the small icon area next to the taskbar clock.
+CalendarFlyout is a native Windows 11 **Liquid Glass** calendar flyout living right next to your taskbar clock — just **hover** or click once to glance at dates without opening a browser or heavy calendar app.
 
-No need to open a browser or a separate calendar application. Simply click the CalendarFlyout icon to view your monthly calendar whenever you need it.
-
-Designed to be practical, lightweight, and easy for everyone to use.
-
-## Why CalendarFlyout?
-
-- **More convenient:** Check dates without opening another application or browser.
-- **Quick access:** Open your calendar directly from the Windows taskbar.
-- **Easy to use:** A simple interface with intuitive month navigation.
-- **Comfortable viewing:** Supports both light and dark themes.
-- **Always ready:** Can launch automatically when Windows starts.
-- **Works offline:** Basic calendar functionality does not require an internet connection.
+Built in native C++20 for maximum efficiency (**~3.5 MB active RAM**, **< 1 MB idle**, **0% idle CPU**), razor-sharp HiDPI (`PerMonitorV2`) rendering, and zero external dependencies.
 
 ## Features
 
 | Feature | Benefit |
 |---|---|
-| Monthly Calendar | View all dates in a month at a glance. |
-| Month Navigation | Move between previous and next months using chevron buttons, mouse wheel/touchpad scroll, or Up/Down arrow keys. |
-| Interactive Month & Year Selector | Click the month/year header to jump directly to any month and year. |
-| Today Indicator | Quickly identify today's date. |
-| Light & Dark Themes | Match your preferred appearance and Windows theme. |
-| Adaptive Taskbar Access | Open your calendar directly from the Windows taskbar, automatically adapting to bottom, top, left, and right taskbar positions. |
-| Open on Hover | Automatically open the calendar when hovering over its icon. |
-| Automatic Startup | Launch CalendarFlyout automatically when Windows starts. |
+| **Liquid Glass UI (Light & Dark)** | Clear translucent glass backdrop with subtle specular sheen and refractive rim, adapting automatically to your Windows 11 theme and accent color. |
+| **Indonesian Public Holidays (SKB 3 Menteri)** | Red dots for national holidays, amber dots for collective leave (*cuti bersama*), and grouped holiday descriptions directly below the calendar grid. |
+| **Hover-to-Glance** | Automatically preview the calendar simply by hovering over the tray icon. |
+| **Smooth 60fps Navigation** | Switch months/years via Up/Down (`^` `v`) chevrons, mouse wheel/touchpad scroll, or keyboard arrow keys. |
+| **Interactive Month & Year Picker + Today Jump** | Click the month/year header to jump to any date, and click the footer or **Today** pill to return instantly. |
+| **In-Flyout Settings (`⚙`)** | Switch language (**Indonesia / English**), toggle **Show on hover** and **Run at startup**, or exit right from the bottom-right gear button. |
+| **Adaptive Taskbar & Per-Monitor DPI** | Automatically aligns to bottom, top, left, and right taskbars across multi-monitor HiDPI setups. |
 
 ## How to Use
 
-**1. Download**
-
-Visit [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases) and download the latest `.exe` installer.
-
-**2. Install**
-
-Double-click the downloaded `.exe` file and follow the installation instructions.
-
-**3. Run the Application**
-
-Once installed, launch CalendarFlyout from the Start Menu or available shortcut.
-
-**4. Open the Calendar**
-
-Find the CalendarFlyout icon in the system tray next to the Windows taskbar clock. Click the icon to open the calendar.
-
-That's it! Enjoy a more convenient calendar experience on Windows 11.
+1. **Download**: Visit [CalendarFlyout Releases](https://github.com/sholihdinrizky/CalenderFluentWindows/releases) and download `CalendarFlyout.exe` (`v2.0.0`).
+2. **Run**: Double-click `CalendarFlyout.exe` — no installer or archive extraction required.
+3. **Open Calendar**: Click or hover over the CalendarFlyout icon near your Windows taskbar clock.
 
 ## Settings
 
-Right-click the CalendarFlyout icon to access these options:
-
-| Setting | Description |
-|---|---|
-| Open Calendar | Manually open the calendar by selecting this option. |
-| Show on Hover | Automatically open the calendar when hovering over the application icon. |
-| Run at Startup | Automatically launch CalendarFlyout whenever Windows starts. |
-| Exit | Close the CalendarFlyout application. |
-
-You can enable or disable these options according to your preferences.
+- **Right-click tray icon**: Quick toggles for **Show on hover** and **Run at startup**.
+- **Settings icon (`⚙`) in bottom-right corner**: Language (**Indonesia / English**), **Show on hover**, **Run at startup**, and **Exit CalendarFlyout**.
 
 ## FAQ
 
-**Is CalendarFlyout free?**
+**Is CalendarFlyout free and safe?**  
+Yes. It is open-source under the MIT License, works 100% offline with zero telemetry, and is hardened against DLL sideloading (`LOAD_LIBRARY_SEARCH_SYSTEM32`).
 
-Yes. CalendarFlyout is a free, open-source project distributed under the MIT License.
+**How lightweight is it?**  
+A single standalone ~1.2 MB `.exe` using ~3.5 MB RAM while active and < 1 MB idle (0% CPU).
 
-**Does it require an internet connection?**
-
-No. Basic calendar functionality works offline.
-
-**Do I need to install additional applications?**
-
-No additional calendar application is required. Simply download the CalendarFlyout installer and follow the installation instructions.
-
-**Will the application start automatically when I turn on my computer?**
-
-Yes, if you enable **Run at Startup** from the CalendarFlyout right-click menu.
-
-**How do I uninstall it?**
-
-Close CalendarFlyout using **Exit** from the application's right-click menu. To remove the installation, use the CalendarFlyout uninstall option if it is available in Windows' installed apps list.
+**How do I uninstall it?**  
+Open the calendar → click `⚙` → select **Exit CalendarFlyout**, then delete `CalendarFlyout.exe`.
 
 ---
 

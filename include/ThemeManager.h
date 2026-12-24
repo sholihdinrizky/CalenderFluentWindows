@@ -4,27 +4,52 @@
 
 namespace CalendarFlyout {
 
+struct RgbaColor {
+    float r{0.0f};
+    float g{0.0f};
+    float b{0.0f};
+    float a{1.0f};
+};
+
 struct ThemeColors {
     bool isDarkMode{true};
 
-    COLORREF background{RGB(32, 32, 32)};
-    COLORREF border{RGB(55, 55, 55)};
+    // Pure macOS-inspired Liquid Glass surface tokens
+    RgbaColor glassTint{};
+    RgbaColor liquidSheen{};
+    RgbaColor fallbackSolidBg{};
+    RgbaColor rimTop{};
+    RgbaColor rimBottom{};
+    RgbaColor rimInner{};
+    RgbaColor spotlight{};
+    RgbaColor divider{};
 
-    COLORREF textNormal{RGB(255, 255, 255)};
-    COLORREF textMuted{RGB(120, 120, 120)};
-    COLORREF textWeekday{RGB(165, 165, 165)};
+    RgbaColor textPrimary{};
+    RgbaColor textSecondary{};
+    RgbaColor textFaint{};
+    RgbaColor textFaintHover{};
 
-    COLORREF sundayRed{RGB(255, 105, 105)};
-    COLORREF sundayHoverBg{RGB(225, 45, 57)};
-    COLORREF sundayHoverText{RGB(255, 255, 255)};
+    RgbaColor sundayText{};
+    RgbaColor sundayHoverFill{};
+    RgbaColor sundayHoverText{};
+    RgbaColor holidayDot{};
+    RgbaColor leaveDot{};
+    RgbaColor leaveText{};
 
-    COLORREF normalHoverBg{RGB(52, 52, 52)};
+    RgbaColor hoverFill{};
+    RgbaColor pressedFill{};
+    RgbaColor selectorIdleFill{};
+    RgbaColor cardFill{};
+    RgbaColor segmentTrack{};
 
-    COLORREF accentColor{RGB(0, 120, 212)};
-    COLORREF accentTextColor{RGB(255, 255, 255)};
+    RgbaColor accentFill{};
+    RgbaColor accentText{};
+    RgbaColor accentGlow{};
+    RgbaColor accentOutline{};
 
-    COLORREF chevronColor{RGB(210, 210, 210)};
-    COLORREF chevronHoverBg{RGB(50, 50, 50)};
+    RgbaColor todayPillBg{};
+    RgbaColor chevron{};
+    RgbaColor exitText{};
 };
 
 class ThemeManager {
@@ -45,6 +70,7 @@ private:
     bool DetectTaskbarDarkMode();
     COLORREF DetectWindowsAccentColor();
     static COLORREF CalculateContrastingTextColor(COLORREF bg);
+    static COLORREF AdjustAccentForDarkGlass(COLORREF accent);
 
     ThemeColors m_colors;
     bool m_taskbarDarkMode{true};

@@ -1,7 +1,6 @@
 #include "DateService.h"
 #include <windows.h>
-#include <array>
-#include <sstream>
+#include "Localization.h"
 
 namespace CalendarFlyout {
 
@@ -135,15 +134,8 @@ std::vector<CalendarDay> DateService::GenerateCalendarGrid(
 }
 
 std::wstring DateService::GetFormattedViewHeader() const {
-    static const wchar_t* const monthNames[] = {
-        L"January", L"February", L"March", L"April", L"May", L"June",
-        L"July", L"August", L"September", L"October", L"November", L"December"
-    };
-
     if (m_viewMonth >= 1 && m_viewMonth <= 12) {
-        std::wstringstream ss;
-        ss << monthNames[m_viewMonth - 1] << L" " << m_viewYear;
-        return ss.str();
+        return std::wstring(L10n::MonthName(m_indonesian, m_viewMonth)) + L" " + std::to_wstring(m_viewYear);
     }
     return L"";
 }
@@ -160,19 +152,9 @@ std::wstring DateService::GetFormattedFullDate() const {
     auto weekday = std::chrono::weekday{sysDays};
     int w = static_cast<int>(weekday.c_encoding());
 
-    static const wchar_t* const weekdayNames[] = {
-        L"Sunday", L"Monday", L"Tuesday", L"Wednesday", L"Thursday", L"Friday", L"Saturday"
-    };
-    static const wchar_t* const monthNames[] = {
-        L"January", L"February", L"March", L"April", L"May", L"June",
-        L"July", L"August", L"September", L"October", L"November", L"December"
-    };
-
-    std::wstringstream ss;
-    if (w >= 0 && w <= 6 && m_currentMonth >= 1 && m_currentMonth <= 12) {
-        ss << weekdayNames[w] << L", " << m_currentDay << L" " << monthNames[m_currentMonth - 1] << L" " << m_currentYear;
-    }
-    return ss.str();
+    if (w < 0 || w > 6 || m_currentMonth < 1 || m_currentMonth > 12) return L"";
+    return std::wstring(L10n::WeekdayFull(m_indonesian, w)) + L", " + std::to_wstring(m_currentDay) + L" " +
+           L10n::MonthName(m_indonesian, m_currentMonth) + L" " + std::to_wstring(m_currentYear);
 }
 
 } // namespace CalendarFlyout

@@ -12,3 +12,8 @@ __pycache__/
 
 # Temporary files
 *_tmp*
+
+# Release archives and local icon scratch assets
+*.zip
+calendar_icon.svg
+calendar_icon_black.ico

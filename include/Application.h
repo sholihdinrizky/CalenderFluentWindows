@@ -20,6 +20,8 @@ public:
 
     bool IsShowOnHoverEnabled() const { return m_showOnHover; }
     void SetShowOnHoverEnabled(bool enabled);
+    bool IsIndonesian() const { return m_isIndonesian; }
+    void SetIndonesian(bool indonesian);
     bool IsRunAtStartupEnabled() const;
     void SetRunAtStartupEnabled(bool enabled);
 
@@ -48,6 +50,7 @@ private:
     bool m_hoverDismissTimerActive{false};
     bool m_isPointerOverTrayIcon{false};
     bool m_showOnHover{false};
+    bool m_isIndonesian{true};
     ULONGLONG m_lastClickTime{0};
 };
 

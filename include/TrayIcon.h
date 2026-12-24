@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include "ThemeManager.h"
 
 namespace CalendarFlyout {
 

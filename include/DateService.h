@@ -48,11 +48,16 @@ public:
     std::vector<CalendarDay> GenerateCalendarGrid() const;
     static std::vector<CalendarDay> GenerateCalendarGrid(int viewYear, int viewMonth, int todayYear, int todayMonth, int todayDay);
 
+    // Language for formatted strings (true = Bahasa Indonesia)
+    void SetIndonesian(bool indonesian) { m_indonesian = indonesian; }
+    bool IsIndonesian() const { return m_indonesian; }
+
     // Formatted strings
-    std::wstring GetFormattedViewHeader() const; // e.g. "November 2026"
-    std::wstring GetFormattedFullDate() const;   // e.g. "Tuesday, November 24, 2026" (always today)
+    std::wstring GetFormattedViewHeader() const; // e.g. "Desember 2026"
+    std::wstring GetFormattedFullDate() const;   // e.g. "Kamis, 24 Desember 2026" (always today)
 
 private:
+    bool m_indonesian{true};
     int m_currentYear{2026};
     int m_currentMonth{11};
     int m_currentDay{24};

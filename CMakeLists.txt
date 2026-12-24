@@ -25,7 +25,10 @@ set(SOURCES
     src/TrayIcon.cpp
     src/SingleInstance.cpp
     src/DateService.cpp
+    src/HolidayService.cpp
     src/ThemeManager.cpp
+    src/Canvas.cpp
+    src/TextEngine.cpp
     src/CalendarRenderer.cpp
     src/CalendarWindow.cpp
 )
@@ -36,8 +39,12 @@ set(HEADERS
     include/SingleInstance.h
     include/Constants.h
     include/Resource.h
+    include/Localization.h
     include/DateService.h
+    include/HolidayService.h
     include/ThemeManager.h
+    include/Canvas.h
+    include/TextEngine.h
     include/CalendarRenderer.h
     include/CalendarWindow.h
 )
@@ -63,4 +70,7 @@ target_link_libraries(CalendarFlyout PRIVATE
     shell32
     dwmapi
     uxtheme
+    dwrite
+    ole32
+    winmm
 )

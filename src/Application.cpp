@@ -71,6 +71,7 @@ bool Application::Initialize() {
     m_trayIcon->Add();
 
     InitializeSettings();
+    SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
 
     return true;
 }
@@ -183,6 +184,12 @@ LRESULT Application::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             break;
         case IDM_TRAY_HOVER:
             SetShowOnHoverEnabled(!m_showOnHover);
+            break;
+        case IDM_SETTINGS_LANG_ID:
+            SetIndonesian(true);
+            break;
+        case IDM_SETTINGS_LANG_EN:
+            SetIndonesian(false);
             break;
         case IDM_TRAY_STARTUP:
             SetRunAtStartupEnabled(!IsRunAtStartupEnabled());
@@ -426,9 +433,42 @@ void Application::InitializeSettings() {
                            reinterpret_cast<const BYTE*>(&settingsVersion), sizeof(DWORD));
         }
 
+        // Load persisted Language (1 = Indonesian [default], 0 = English)
+        DWORD langVal = 1;
+        size = sizeof(DWORD);
+        if (RegQueryValueExW(hKey, L"LanguageId", nullptr, &type,
+                             reinterpret_cast<LPBYTE>(&langVal), &size) == ERROR_SUCCESS) {
+            m_isIndonesian = (langVal != 0);
+        } else {
+            m_isIndonesian = true;
+            DWORD defaultLang = 1;
+            RegSetValueExW(hKey, L"LanguageId", 0, REG_DWORD,
+                           reinterpret_cast<const BYTE*>(&defaultLang), sizeof(DWORD));
+        }
+
         RegCloseKey(hKey);
     } else {
         m_showOnHover = false;
+        m_isIndonesian = true;
+    }
+
+    if (m_calendarWindow) {
+        m_calendarWindow->SetIndonesian(m_isIndonesian);
+        m_calendarWindow->SyncSettingsState(m_showOnHover, IsRunAtStartupEnabled());
+    }
+}
+
+void Application::SetIndonesian(bool indonesian) {
+    m_isIndonesian = indonesian;
+    if (m_calendarWindow) {
+        m_calendarWindow->SetIndonesian(indonesian);
+    }
+    HKEY hKey = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\CalendarFlyout", 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, nullptr, &hKey, nullptr) == ERROR_SUCCESS) {
+        DWORD val = indonesian ? 1 : 0;
+        RegSetValueExW(hKey, L"LanguageId", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&val), sizeof(DWORD));
+        RegCloseKey(hKey);
     }
 }
 
@@ -438,12 +478,18 @@ void Application::SetShowOnHoverEnabled(bool enabled) {
         CancelTrayHoverTimer();
         CancelHoverDismissTimer();
     }
+    if (m_calendarWindow) {
+        m_calendarWindow->SyncSettingsState(m_showOnHover, IsRunAtStartupEnabled());
+    }
     HKEY hKey = nullptr;
     if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\CalendarFlyout", 0, nullptr,
                         REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, nullptr, &hKey, nullptr) == ERROR_SUCCESS) {
         DWORD val = enabled ? 1 : 0;
         RegSetValueExW(hKey, L"ShowOnHover", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&val), sizeof(DWORD));
         RegCloseKey(hKey);
+    }
+    if (m_calendarWindow) {
+        m_calendarWindow->SyncSettingsState(m_showOnHover, IsRunAtStartupEnabled());
     }
 }
 
@@ -481,6 +527,9 @@ void Application::SetRunAtStartupEnabled(bool enabled) {
             RegDeleteValueW(hKey, L"CalendarFlyout");
         }
         RegCloseKey(hKey);
+    }
+    if (m_calendarWindow) {
+        m_calendarWindow->SyncSettingsState(m_showOnHover, IsRunAtStartupEnabled());
     }
 }
 

@@ -198,11 +198,8 @@ void TrayIcon::ShowContextMenu(POINT cursorPt, bool showOnHover, bool runAtStart
     HMENU hMenu = CreatePopupMenu();
     if (hMenu == nullptr) return;
 
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_OPEN, L"Open Calendar");
     AppendMenuW(hMenu, MF_STRING | (showOnHover ? MF_CHECKED : MF_UNCHECKED), IDM_TRAY_HOVER, L"Show on hover");
     AppendMenuW(hMenu, MF_STRING | (runAtStartup ? MF_CHECKED : MF_UNCHECKED), IDM_TRAY_STARTUP, L"Run at startup");
-    AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hMenu, MF_STRING, IDM_TRAY_EXIT, L"Exit");
 
     // Needed for Shell_NotifyIcon popup menu to dismiss properly when clicked outside
     SetForegroundWindow(m_ownerHwnd);
